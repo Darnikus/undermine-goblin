@@ -64,7 +64,7 @@ class ItemSerializer(serializers.ModelSerializer):
 class PriceHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = PriceHistory
-        fields = ["server", "price", "timestamp"]
+        fields = ["id", "server", "price", "timestamp"]
 
 
 class ItemPriceHistorySerializer(serializers.ModelSerializer):
