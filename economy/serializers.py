@@ -2,7 +2,7 @@ from urllib.parse import urlparse
 
 from rest_framework import serializers
 
-from economy.models import Item
+from economy.models import Item, PriceHistory
 
 
 class ItemSerializer(serializers.ModelSerializer):
@@ -59,3 +59,18 @@ class ItemSerializer(serializers.ModelSerializer):
         """
         parts = value.split("-")
         return len(parts) in (1, 2) and all(part.isdigit() for part in parts)
+
+
+class PriceHistorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PriceHistory
+        fields = ["server", "price", "timestamp"]
+
+
+class ItemPriceHistorySerializer(serializers.ModelSerializer):
+    display = serializers.CharField(source="__str__", read_only=True)
+    prices = PriceHistorySerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Item
+        fields = ["id", "name", "display", "prices"]
