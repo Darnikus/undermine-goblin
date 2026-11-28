@@ -2,11 +2,14 @@ import random
 import time
 
 from django.http import JsonResponse
-from rest_framework import mixins, status, viewsets
+from rest_framework import generics, mixins, status, viewsets
 from rest_framework.response import Response
 
 from economy.models import Item
-from economy.serializers import ItemSerializer
+from economy.serializers import (
+    ItemPriceHistorySerializer,
+    ItemSerializer,
+)
 
 from .scraper import Region, Scraper, managed_browser
 
@@ -117,3 +120,10 @@ class ItemViewSet(
 
         self.perform_destroy(item)
         return Response({"display": item_str}, status=status.HTTP_200_OK)
+
+
+class ItemPriceHistoryViewSet(generics.RetrieveAPIView):
+    serializer_class = ItemPriceHistorySerializer
+
+    def get_queryset(self):
+        return Item.objects.prefetch_related("prices")
