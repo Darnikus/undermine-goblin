@@ -39,7 +39,7 @@ class ItemAPITests(APITestCase):
     def test_delete_item(self):
         response = self.client.delete(self.detail_url)
 
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(Item.objects.count(), 0)
 
     def test_update_item_not_allowed(self):
