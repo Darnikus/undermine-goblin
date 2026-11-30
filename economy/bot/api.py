@@ -20,6 +20,32 @@ class ItemData(TypedDict):
     display: str
 
 
+class PriceHistoryData(TypedDict):
+    """Represents the serialized price-history payload from an API call.
+
+    Attributes:
+        id: An price-history's ID.
+        server: A server with the lowest item price.
+        price: An item's price.
+        timestamp: A timestamp indicating when the price was recorded.
+    """
+
+    id: int
+    server: str
+    price: str
+    timestamp: str
+
+
+class ItemPriceHistoryData(ItemData):
+    """Represents the serialized item with price-history payload from an API call.
+
+    Attributes:
+        price_histories: A collection of `PriceHistoryData` instances.
+    """
+
+    price_histories: list[PriceHistoryData]
+
+
 @dataclass(frozen=True)
 class OkResponse[T]:
     """Represents a successful API response with a typed payload.
