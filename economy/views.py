@@ -123,6 +123,12 @@ class ItemViewSet(
 
 
 class ItemPriceHistoryViewSet(generics.RetrieveAPIView):
+    """API endpoint for retrieving an item and its prices data.
+
+    Attributes:
+        serializer_class: Serializer for Item and PriceHistory data.
+    """
+
     serializer_class = ItemPriceHistorySerializer
 
     def get_queryset(self):
