@@ -5,9 +5,9 @@ from discord.ext import commands
 
 from economy.bot.api import create_item, delete_item, fetch_items
 from economy.bot.config import REGION
+from economy.bot.graphs import generate_price_graph
 from economy.models import Item
 from economy.scraper import Region
-from economy.services.graphs import generate_price_graph
 
 
 class ItemCog(commands.GroupCog, group_name="item"):
