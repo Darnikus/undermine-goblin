@@ -1,12 +1,15 @@
 import discord
-from asgiref.sync import sync_to_async
 from discord import app_commands
 from discord.ext import commands
 
-from economy.bot.api import create_item, delete_item, fetch_items
+from economy.bot.api import (
+    create_item,
+    delete_item,
+    fetch_item_price_history,
+    fetch_items,
+)
 from economy.bot.config import REGION
 from economy.bot.graphs import generate_price_graph
-from economy.models import Item
 from economy.scraper import Region
 
 
@@ -109,7 +112,7 @@ class ItemCog(commands.GroupCog, group_name="item"):
         result = await fetch_items()
 
         if not result:
-            await interaction.followup.send(result.message)
+            await interaction.followup.send(result.message, ephemeral=True)
             return
 
         embed = discord.Embed(
@@ -143,22 +146,17 @@ class ItemCog(commands.GroupCog, group_name="item"):
             item_id (str): An item's ID.
         """
         await interaction.response.defer(thinking=True)
-        try:
-            item = await sync_to_async(Item.objects.get)(id=item_id)
-            prices = await sync_to_async(list)(item.prices.all())
 
-            buffer = await generate_price_graph(prices)
-            file = discord.File(buffer, filename="price_history.png")
-            embed = discord.Embed(
-                title="📈 Price History Graph", color=discord.Color.blurple()
-            )
-            embed.set_image(url="attachment://price_history.png")
+        result = await fetch_item_price_history(item_id)
+        if not result:
+            await interaction.followup.send(result.message, ephemeral=True)
+            return
 
-            await interaction.followup.send(embed=embed, file=file)
+        buffer = await generate_price_graph(result.data)
+        file = discord.File(buffer, filename="price_history.png")
+        embed = discord.Embed(
+            title="📈 Price History Graph", color=discord.Color.blurple()
+        )
+        embed.set_image(url="attachment://price_history.png")
 
-        except Item.DoesNotExist:
-            await interaction.followup.send(
-                f"⚠️ Item with ID: `{item_id}` was not found.", ephemeral=True
-            )
-        except Exception:
-            pass
+        await interaction.followup.send(embed=embed, file=file)
