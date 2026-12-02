@@ -40,10 +40,10 @@ class ItemPriceHistoryData(ItemData):
     """Represents the serialized item with price-history payload from an API call.
 
     Attributes:
-        price_histories: A collection of `PriceHistoryData` instances.
+        prices: A collection of `PriceHistoryData` instances.
     """
 
-    price_histories: list[PriceHistoryData]
+    prices: list[PriceHistoryData]
 
 
 @dataclass(frozen=True)
@@ -196,7 +196,7 @@ async def fetch_items() -> ApiResponse[list[ItemData]]:
                     return OkResponse(data)
 
                 elif response.status == 404:
-                    return FailResponse("❌ No items are currently being tracked.")
+                    return FailResponse("⚠️ No items are currently being tracked.")
 
                 return FailResponse(
                     "❌ The backend server encountered an error. "
