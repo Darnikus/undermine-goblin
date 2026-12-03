@@ -2,7 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from economy.bot.api.api import (
+from economy.bot.api.client import (
     create_item,
     delete_item,
     fetch_item_price_history,
