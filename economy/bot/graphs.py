@@ -3,7 +3,7 @@ from datetime import datetime
 
 import matplotlib
 
-from economy.bot.api import ItemPriceHistoryData
+from economy.bot.api.api import ItemPriceHistoryData
 
 matplotlib.use("Agg")  # Run Matplotlib in "headless" mode
 import matplotlib.dates as mdates
