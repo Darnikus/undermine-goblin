@@ -1,7 +1,12 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .views import ItemViewSet, test_multiple_scraping_view, test_scraper_view
+from .views import (
+    ItemPriceHistoryViewSet,
+    ItemViewSet,
+    test_multiple_scraping_view,
+    test_scraper_view,
+)
 
 router = DefaultRouter()
 router.register(r"items", ItemViewSet, basename="item")
@@ -14,4 +19,9 @@ urlpatterns = [
         name="test-multiple-scrape",
     ),
     path("", include(router.urls)),
+    path(
+        "items/<str:pk>/prices/",
+        ItemPriceHistoryViewSet.as_view(),
+        name="item-prices",
+    ),
 ]

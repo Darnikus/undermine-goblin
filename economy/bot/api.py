@@ -20,6 +20,32 @@ class ItemData(TypedDict):
     display: str
 
 
+class PriceHistoryData(TypedDict):
+    """Represents the serialized price-history payload from an API call.
+
+    Attributes:
+        id: An price-history's ID.
+        server: A server with the lowest item price.
+        price: An item's price.
+        timestamp: A timestamp indicating when the price was recorded.
+    """
+
+    id: int
+    server: str
+    price: str
+    timestamp: str
+
+
+class ItemPriceHistoryData(ItemData):
+    """Represents the serialized item with price-history payload from an API call.
+
+    Attributes:
+        prices: A collection of `PriceHistoryData` instances.
+    """
+
+    prices: list[PriceHistoryData]
+
+
 @dataclass(frozen=True)
 class OkResponse[T]:
     """Represents a successful API response with a typed payload.
@@ -156,7 +182,7 @@ async def fetch_items() -> ApiResponse[list[ItemData]]:
 
     Returns:
         ApiResponse[list[ItemData]]: An `OkResponse[T]` containing a list of
-            `ItemData` dictionaries (which may be empty), or an
+            `ItemData` dictionaries (which may be empty), or a
             `FailResponse` with a user-friendly error message on failure.
     """
     api_url = f"{API_BASE_URL}items/"
@@ -170,7 +196,7 @@ async def fetch_items() -> ApiResponse[list[ItemData]]:
                     return OkResponse(data)
 
                 elif response.status == 404:
-                    return FailResponse("❌ No items are currently being tracked.")
+                    return FailResponse("⚠️ No items are currently being tracked.")
 
                 return FailResponse(
                     "❌ The backend server encountered an error. "
@@ -180,5 +206,37 @@ async def fetch_items() -> ApiResponse[list[ItemData]]:
     except TimeoutError:
         return FailResponse("❌ The server took too long to respond.")
 
+    except aiohttp.ClientConnectorError:
+        return FailResponse("❌ Unable to reach the backend server.")
+
+
+async def fetch_item_price_history(item_id: str) -> ApiResponse[ItemPriceHistoryData]:
+    """Fetches an item and its price history using its ID.
+
+    Args:
+        item_id: An item's ID.
+
+    Returns:
+        ApiResponse[ItemPriceHistoryData]: An `OkResponse[T]` containing a
+            `ItemPriceHistoryData` dictionary (price history may be empty) on success,
+            or a `FailResponse` with a user-friendly error message on failure.
+    """
+    api_url = f"{API_BASE_URL}items/{item_id}/prices/"
+    timeout = aiohttp.ClientTimeout(total=10.0)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(api_url) as response:
+                if response.status == 200:
+                    data: ItemPriceHistoryData = await response.json()
+                    return OkResponse(data)
+
+                elif response.status == 404:
+                    return FailResponse(f"⚠️ Item with ID: `{item_id}` was not found.")
+
+                return FailResponse("❌ An error occurred while fetching the item.")
+
+    except TimeoutError:
+        return FailResponse("❌ The server took too long to respond.")
     except aiohttp.ClientConnectorError:
         return FailResponse("❌ Unable to reach the backend server.")

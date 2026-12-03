@@ -1,26 +1,32 @@
 import io
+from datetime import datetime
 
 import matplotlib
+
+from economy.bot.api import ItemPriceHistoryData
 
 matplotlib.use("Agg")  # Run Matplotlib in "headless" mode
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 
-from economy.models import PriceHistory
 
-
-async def generate_price_graph(price_records: list[PriceHistory]) -> io.BytesIO:
+async def generate_price_graph(item_with_prices: ItemPriceHistoryData) -> io.BytesIO:
     """Generates a price graph for the Discord bot.
 
     Args:
-        price_records (list[PriceHistory]): A list of PriceHistory instances.
+        item_with_prices: An item with price history.
 
     Returns:
         io.BytesIO: A buffered graph.
     """
-    timestamps = np.array([record.timestamp for record in price_records])
-    prices = [float(record.price) for record in price_records]
+    timestamps = np.array(
+        [
+            datetime.fromisoformat(record["timestamp"])
+            for record in item_with_prices["prices"]
+        ]
+    )
+    prices = [float(record["price"]) for record in item_with_prices["prices"]]
 
     initial_price = prices[0]
     fig, ax = plt.subplots()
@@ -42,7 +48,7 @@ async def generate_price_graph(price_records: list[PriceHistory]) -> io.BytesIO:
     )
     ax.legend(loc="upper left")
 
-    ax.set_title(f"Price History for {price_records[0].item.name}")
+    ax.set_title(f"Price History for {item_with_prices['name']}")
     ax.set_xlabel("Timestamp")
     ax.set_ylabel("Price (Gold.silver)")
     ax.grid(True, linestyle="--", alpha=0.6)
